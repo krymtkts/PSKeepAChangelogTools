@@ -6,6 +6,10 @@ This changelog uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ## [Unreleased]
 
+### Changed
+
+- Report the file path and first footer link line when the changelog lacks a `---` separator.
+
 ### Fixed
 
 - Fix garbled text when Windows PowerShell 5.1 reads UTF-8 changelogs without a BOM.
