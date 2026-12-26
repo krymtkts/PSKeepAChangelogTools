@@ -126,6 +126,22 @@ Describe 'PSKeepAChangelogTools public API' {
             ) -join "`n")
     }
 
+    It 'preserves Japanese text in UTF-8 entries and release notes with BOM=<WithBom>' -ForEach @(
+        @{ WithBom = $false }
+        @{ WithBom = $true }
+    ) {
+        $changelogPath = Join-Path $TestDrive 'CHANGELOG.md'
+        $text = -join [char[]] (0x65E5, 0x672C, 0x8A9E)
+        $changelog = (& $script:NewTestChangelogContent).Replace('AAA', $text)
+        [System.IO.File]::WriteAllText($changelogPath, $changelog, [System.Text.UTF8Encoding]::new($WithBom))
+
+        $entry = Get-KeepAChangelogEntry -Path $changelogPath -Version '1.1.0'
+        $notes = Get-KeepAChangelogManifestReleaseNotes -Path $changelogPath -Version '1.1.0' -FullChangelogUrl 'https://example.test/CHANGELOG.md'
+
+        $entry | Should -BeExactly "### Added`n`n$text"
+        $notes | Should -Match $text
+    }
+
     It 'reads a changelog entry through a release tag' {
         $changelogPath = Join-Path $TestDrive 'CHANGELOG.md'
         (& $script:NewTestChangelogContent) | Set-Content -LiteralPath $changelogPath -NoNewline
