@@ -49,12 +49,15 @@ function Assert-KeepAChangelogFooterSeparator {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
+        [string] $Path,
+
+        [Parameter(Mandatory)]
         [AllowEmptyString()]
         [string] $Content
     )
 
     $lines = $Content -split '\r?\n'
-    $hasLinkDefinition = $false
+    $firstLinkLine = 0
 
     for ($index = $lines.Count - 1; $index -ge 0; $index--) {
         $line = $lines[$index]
@@ -74,11 +77,11 @@ function Assert-KeepAChangelogFooterSeparator {
             break
         }
 
-        $hasLinkDefinition = $true
+        $firstLinkLine = $index + 1
     }
 
-    if ($hasLinkDefinition) {
-        throw 'Changelog footer link definitions require a preceding --- separator.'
+    if ($firstLinkLine -gt 0) {
+        throw "Changelog footer link definitions require a preceding --- separator. Path: $Path; line: $firstLinkLine."
     }
 }
 
@@ -175,7 +178,7 @@ function Read-KeepAChangelogSections {
     # With -Encoding UTF8, both read Japanese text correctly from UTF-8 files with or without a BOM.
     # Both also detect UTF-16 LE and BE from their BOMs even when -Encoding UTF8 is specified.
     $rawContent = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
-    Assert-KeepAChangelogFooterSeparator -Content $rawContent
+    Assert-KeepAChangelogFooterSeparator -Path $Path -Content $rawContent
     $content = Remove-KeepAChangelogFooter -Content $rawContent
     $headers = @(Get-KeepAChangelogSectionHeaders -Content $content)
     $sections = [System.Collections.Generic.List[object]]::new()
