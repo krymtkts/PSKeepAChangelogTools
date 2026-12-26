@@ -159,7 +159,10 @@ Describe 'Read-KeepAChangelogSections' {
             ) -join "`n")
     }
 
-    It 'rejects terminal general reference link definitions without a separator' {
+    It 'reports the first footer link line when the separator is missing with <LineEnding>' -ForEach @(
+        @{ LineEnding = 'LF'; NewLine = "`n" }
+        @{ LineEnding = 'CRLF'; NewLine = "`r`n" }
+    ) {
         $changelogPath = Join-Path $TestDrive 'CHANGELOG.md'
         @(
             '# Changelog'
@@ -169,10 +172,14 @@ Describe 'Read-KeepAChangelogSections' {
             'See [documentation] for details.'
             ''
             '[documentation]: https://example.test/docs'
-        ) -join "`n" | Set-Content -LiteralPath $changelogPath -NoNewline
+            ''
+            '[more]: https://example.test/more'
+            ''
+            ''
+        ) -join $NewLine | Set-Content -LiteralPath $changelogPath -NoNewline
 
-        { Read-KeepAChangelogSections -Path $changelogPath } |
-            Should -Throw 'Changelog footer link definitions require a preceding --- separator.'
+        $failure = { Read-KeepAChangelogSections -Path $changelogPath } | Should -Throw -PassThru
+        $failure.Exception.Message | Should -BeExactly "Changelog footer link definitions require a preceding --- separator. Path: $changelogPath; line: 7."
     }
 
     It 'reads a changelog without footer links' {
