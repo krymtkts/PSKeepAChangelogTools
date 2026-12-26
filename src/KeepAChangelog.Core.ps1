@@ -171,7 +171,10 @@ function Read-KeepAChangelogSections {
         throw "Changelog not found: $Path"
     }
 
-    $rawContent = Get-Content -LiteralPath $Path -Raw
+    # NOTE: Without a BOM, Get-Content defaults to ANSI on Windows PowerShell 5.1 and UTF-8 on PowerShell 7.
+    # With -Encoding UTF8, both read Japanese text correctly from UTF-8 files with or without a BOM.
+    # Both also detect UTF-16 LE and BE from their BOMs even when -Encoding UTF8 is specified.
+    $rawContent = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
     Assert-KeepAChangelogFooterSeparator -Content $rawContent
     $content = Remove-KeepAChangelogFooter -Content $rawContent
     $headers = @(Get-KeepAChangelogSectionHeaders -Content $content)
