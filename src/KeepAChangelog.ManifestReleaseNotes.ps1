@@ -171,6 +171,9 @@ function Resolve-KeepAChangelogManifestReleaseNotesPath {
 function Get-KeepAChangelogManifestReleaseNotesTarget {
     param(
         [Parameter(Mandatory)]
+        [string] $Path,
+
+        [Parameter(Mandatory)]
         [AllowEmptyString()]
         [string] $Content
     )
@@ -179,11 +182,14 @@ function Get-KeepAChangelogManifestReleaseNotesTarget {
     $parseErrors = $null
     $manifestAst = [System.Management.Automation.Language.Parser]::ParseInput(
         $Content,
+        $Path,
         [ref] $tokens,
         [ref] $parseErrors
     )
     if ($parseErrors.Count -gt 0) {
-        throw "Manifest contains syntax errors: $($parseErrors[0].Message)"
+        $parseError = $parseErrors[0]
+        $extent = $parseError.Extent
+        throw "Manifest contains syntax errors: $($parseError.Message) Path: $Path; line: $($extent.StartLineNumber); column: $($extent.StartColumnNumber)."
     }
     $rootHashtable = $manifestAst.Find(
         { param($ast) $ast -is [System.Management.Automation.Language.HashtableAst] },
@@ -277,6 +283,9 @@ function New-KeepAChangelogMissingReleaseNotesContent {
 function Get-KeepAChangelogManifestReleaseNotesEdit {
     param(
         [Parameter(Mandatory)]
+        [string] $Path,
+
+        [Parameter(Mandatory)]
         [AllowEmptyString()]
         [string] $Content,
 
@@ -288,7 +297,7 @@ function Get-KeepAChangelogManifestReleaseNotesEdit {
         [string] $NewLine
     )
 
-    $targetInfo = Get-KeepAChangelogManifestReleaseNotesTarget -Content $Content
+    $targetInfo = Get-KeepAChangelogManifestReleaseNotesTarget -Path $Path -Content $Content
     if ($null -eq $targetInfo) {
         return $null
     }
@@ -415,6 +424,7 @@ function Set-KeepAChangelogManifestReleaseNotes {
     $newLine = Get-KeepAChangelogManifestNewLine -Content $content
     $normalizedReleaseNotes = ($ReleaseNotes -replace "`r?`n", $newLine).TrimEnd("`r", "`n")
     $edit = Get-KeepAChangelogManifestReleaseNotesEdit `
+        -Path $ManifestPath `
         -Content $content `
         -ReleaseNotes $normalizedReleaseNotes `
         -NewLine $newLine
@@ -427,11 +437,14 @@ function Set-KeepAChangelogManifestReleaseNotes {
     $parseErrors = $null
     $updatedAst = [System.Management.Automation.Language.Parser]::ParseInput(
         $updatedContent,
+        $ManifestPath,
         [ref] $parseTokens,
         [ref] $parseErrors
     )
     if ($parseErrors.Count -gt 0) {
-        throw "Could not create a valid manifest from ReleaseNotes: $ManifestPath. $($parseErrors[0].Message)"
+        $parseError = $parseErrors[0]
+        $extent = $parseError.Extent
+        throw "Could not create a valid manifest from ReleaseNotes: $ManifestPath. $($parseError.Message) Updated content line: $($extent.StartLineNumber); column: $($extent.StartColumnNumber)."
     }
     Assert-KeepAChangelogManifestReleaseNotesValue `
         -ManifestAst $updatedAst `
