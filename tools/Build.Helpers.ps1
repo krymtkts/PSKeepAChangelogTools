@@ -48,6 +48,21 @@ function ConvertFrom-SecureStringToPlainText {
     [System.Net.NetworkCredential]::new('', $SecureString).Password
 }
 
+function Get-MamlCommandName {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [string] $Path
+    )
+
+    $maml = [xml]::new()
+    $maml.Load($Path)
+    $namespaceManager = [System.Xml.XmlNamespaceManager]::new($maml.NameTable)
+    $namespaceManager.AddNamespace('command', 'http://schemas.microsoft.com/maml/dev/command/2004/10')
+    $maml.SelectNodes('//command:command/command:details/command:name', $namespaceManager).InnerText
+}
+
 function Invoke-TestTask {
     [CmdletBinding()]
     param(
