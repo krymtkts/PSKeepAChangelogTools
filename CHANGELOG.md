@@ -6,6 +6,8 @@ This changelog uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
 ### Changed
 
 - Report the file path and first footer link line when the changelog lacks a `---` separator.
@@ -14,6 +16,7 @@ This changelog uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 ### Fixed
 
 - Fix garbled text when Windows PowerShell 5.1 reads UTF-8 changelogs without a BOM.
+  If your changelog uses a legacy encoding such as Shift_JIS, convert it to UTF-8 before upgrading.
 
 ## [0.2.0] - 2026-08-13
 
@@ -51,6 +54,7 @@ This changelog uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 
 ---
 
-[Unreleased]: https://github.com/krymtkts/PSKeepAChangelogTools/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/krymtkts/PSKeepAChangelogTools/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/krymtkts/PSKeepAChangelogTools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/krymtkts/PSKeepAChangelogTools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/krymtkts/PSKeepAChangelogTools/releases/tag/v0.1.0
