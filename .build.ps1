@@ -202,10 +202,7 @@ Task Lint Build, {
         throw "Generated MAML file not found: $ExternalHelpPath"
     }
 
-    $maml = [xml](Get-Content -LiteralPath $ExternalHelpPath -Raw)
-    $namespaceManager = [System.Xml.XmlNamespaceManager]::new($maml.NameTable)
-    $namespaceManager.AddNamespace('command', 'http://schemas.microsoft.com/maml/dev/command/2004/10')
-    $mamlCommandNames = @($maml.SelectNodes('//command:command/command:details/command:name', $namespaceManager).InnerText)
+    $mamlCommandNames = @(Get-MamlCommandName -Path $ExternalHelpPath)
     $mamlNameDifference = @(Compare-Object -ReferenceObject $exportedCommandNames -DifferenceObject $mamlCommandNames -CaseSensitive)
     if ($mamlNameDifference.Count -gt 0) {
         $mamlNameDifference
