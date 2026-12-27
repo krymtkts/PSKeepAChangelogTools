@@ -9,6 +9,7 @@ This changelog uses the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 ### Changed
 
 - Report the file path and first footer link line when the changelog lacks a `---` separator.
+- Report the path, line, and column of the first syntax error in a manifest or its proposed update.
 
 ### Fixed
 
