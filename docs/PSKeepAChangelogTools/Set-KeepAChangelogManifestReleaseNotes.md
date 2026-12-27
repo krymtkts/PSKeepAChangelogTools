@@ -4,7 +4,7 @@ external help file: PSKeepAChangelogTools-Help.xml
 HelpUri: https://github.com/krymtkts/PSKeepAChangelogTools/blob/main/docs/PSKeepAChangelogTools/Set-KeepAChangelogManifestReleaseNotes.md
 Locale: en-US
 Module Name: PSKeepAChangelogTools
-ms.date: 08-13-2026
+ms.date: 12-27-2026
 PlatyPS schema version: 2024-05-01
 title: Set-KeepAChangelogManifestReleaseNotes
 ---
@@ -33,8 +33,11 @@ When `PrivateData`, `PSData`, or `ReleaseNotes` is missing, the command adds the
 
 The command preserves comments and empty lines outside the edited range.
 It also preserves property order and other text.
-It also preserves the manifest encoding, byte order mark, and line endings.
+It preserves the manifest encoding, byte order mark (BOM), and line endings.
 Before writing the file, the command checks the updated manifest syntax and release notes value.
+
+If the manifest is UTF-8 without a BOM, this command does not add one.
+For non-ASCII release notes in Windows PowerShell 5.1, first save the manifest as UTF-8 with a BOM.
 
 ## EXAMPLES
 
