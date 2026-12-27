@@ -530,8 +530,11 @@ Describe 'Set-KeepAChangelogManifestReleaseNotes' {
             -Copyright '©'
     }
 
-    It 'rejects a here-string terminator without changing the manifest bytes' {
-        $manifestPath = Join-Path $TestDrive 'invalid-release-notes.psd1'
+    It 'reports the updated content location without changing the manifest bytes with <LineEnding>' -ForEach @(
+        @{ LineEnding = 'LF'; NewLine = "`n" }
+        @{ LineEnding = 'CRLF'; NewLine = "`r`n" }
+    ) {
+        $manifestPath = Join-Path $TestDrive 'invalid notes [1].psd1'
         @(
             '@{'
             '    PrivateData = @{'
@@ -540,7 +543,7 @@ Describe 'Set-KeepAChangelogManifestReleaseNotes' {
             '        }'
             '    }'
             '}'
-        ) -join "`n" | Set-Content -LiteralPath $manifestPath -NoNewline
+        ) -join $NewLine | Set-Content -LiteralPath $manifestPath -NoNewline
         $originalBytes = [System.IO.File]::ReadAllBytes($manifestPath)
         $releaseNotes = @(
             '### Added'
@@ -548,29 +551,31 @@ Describe 'Set-KeepAChangelogManifestReleaseNotes' {
             '- Invalid here-string content'
         ) -join "`n"
 
-        {
+        $failure = {
             Set-KeepAChangelogManifestReleaseNotes -ManifestPath $manifestPath -ReleaseNotes $releaseNotes
-        } | Should -Throw 'Could not create a valid manifest from ReleaseNotes:*'
+        } | Should -Throw -PassThru
+        $failure.Exception.Message | Should -Match "^Could not create a valid manifest from ReleaseNotes: $([regex]::Escape($manifestPath))\. [\s\S]+ Updated content line: 7; column: 2\.$"
 
         [System.BitConverter]::ToString([System.IO.File]::ReadAllBytes($manifestPath)) |
             Should -BeExactly ([System.BitConverter]::ToString($originalBytes))
     }
 
-    It 'rejects a manifest with syntax errors without changing its bytes' {
-        $manifestPath = Join-Path $TestDrive 'invalid-manifest.psd1'
+    It 'reports the original syntax error location without changing the manifest bytes with <LineEnding>' -ForEach @(
+        @{ LineEnding = 'LF'; NewLine = "`n" }
+        @{ LineEnding = 'CRLF'; NewLine = "`r`n" }
+    ) {
+        $manifestPath = Join-Path $TestDrive 'invalid manifest [1].psd1'
         @(
             '@{'
-            '    PrivateData = @{'
-            '        PSData = @{'
-            "            ReleaseNotes = ''"
-            '        }'
-            '    }'
-        ) -join "`n" | Set-Content -LiteralPath $manifestPath -NoNewline
+            '    Author ='
+            '}'
+        ) -join $NewLine | Set-Content -LiteralPath $manifestPath -NoNewline
         $originalBytes = [System.IO.File]::ReadAllBytes($manifestPath)
 
-        {
+        $failure = {
             Set-KeepAChangelogManifestReleaseNotes -ManifestPath $manifestPath -ReleaseNotes 'new notes'
-        } | Should -Throw 'Manifest contains syntax errors:*'
+        } | Should -Throw -PassThru
+        $failure.Exception.Message | Should -Match "^Manifest contains syntax errors: [\s\S]+ Path: $([regex]::Escape($manifestPath)); line: 2; column: 13\.$"
 
         [System.BitConverter]::ToString([System.IO.File]::ReadAllBytes($manifestPath)) |
             Should -BeExactly ([System.BitConverter]::ToString($originalBytes))
