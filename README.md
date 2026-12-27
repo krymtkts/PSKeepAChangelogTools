@@ -55,7 +55,10 @@ The [command reference](docs/PSKeepAChangelogTools/PSKeepAChangelogTools.md) con
 
 Save `CHANGELOG.md` as UTF-8 without a byte order mark (BOM). UTF-8 with a BOM is also supported.
 If you use a legacy encoding such as Shift_JIS, convert the file to UTF-8 before reading it.
-Other encodings can produce incorrect text without an error.
+This module can misread `CHANGELOG.md` in other encodings without reporting an error.
+
+For non-ASCII release notes in Windows PowerShell 5.1, save the `.psd1` file as UTF-8 with a BOM.
+Without a BOM, Windows PowerShell 5.1 can misread the text without reporting an error.
 
 This module follows Keep a Changelog style, but it does not enforce every part of the 1.1 example.
 
