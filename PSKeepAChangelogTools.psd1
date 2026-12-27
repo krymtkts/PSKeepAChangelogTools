@@ -70,6 +70,18 @@
             # ReleaseNotes of this module
 
             ReleaseNotes = @'
+## [0.3.0] - 2026-12-27
+
+### Changed
+
+- Report the file path and first footer link line when the changelog lacks a `---` separator.
+- Report the path, line, and column of the first syntax error in a manifest or its proposed update.
+
+### Fixed
+
+- Fix garbled text when Windows PowerShell 5.1 reads UTF-8 changelogs without a BOM.
+  If your changelog uses a legacy encoding such as Shift_JIS, convert it to UTF-8 before upgrading.
+
 ## [0.2.0] - 2026-08-13
 
 ### Added
